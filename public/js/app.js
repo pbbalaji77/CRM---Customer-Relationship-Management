@@ -193,18 +193,46 @@
     };
   }
 
-  function loadDb() {
+  var memoryFallback = {};
+
+  function storageGet(key) {
     try {
-      var raw = window.localStorage.getItem(DB_KEY);
-      if (raw) return JSON.parse(raw);
+      return window.localStorage.getItem(key);
+    } catch (_err) {
+      return Object.prototype.hasOwnProperty.call(memoryFallback, key)
+        ? memoryFallback[key]
+        : null;
+    }
+  }
+
+  function storageSet(key, val) {
+    memoryFallback[key] = val;
+    try {
+      window.localStorage.setItem(key, val);
     } catch (_err) {}
+  }
+
+  function storageRemove(key) {
+    delete memoryFallback[key];
+    try {
+      window.localStorage.removeItem(key);
+    } catch (_err) {}
+  }
+
+  function loadDb() {
+    var raw = storageGet(DB_KEY);
+    if (raw) {
+      try {
+        return JSON.parse(raw);
+      } catch (_err) {}
+    }
     var seeded = createSeedDb();
     saveDb(seeded);
     return seeded;
   }
 
   function saveDb(db) {
-    window.localStorage.setItem(DB_KEY, JSON.stringify(db));
+    storageSet(DB_KEY, JSON.stringify(db));
   }
 
   function nextId(db) {
@@ -213,7 +241,7 @@
   }
 
   function currentUser(db) {
-    var uid = Number(window.localStorage.getItem(SESSION_KEY) || 0);
+    var uid = Number(storageGet(SESSION_KEY) || 0);
     return db.users.find(function (u) {
       return u.id === uid && u.is_active;
     }) || null;
@@ -290,12 +318,16 @@
 
     if (!user) {
       authView.hidden = false;
+      authView.style.display = "flex";
       appView.hidden = true;
+      appView.style.display = "none";
       return;
     }
 
     authView.hidden = true;
+    authView.style.display = "none";
     appView.hidden = false;
+    appView.style.display = "flex";
     document.getElementById("user-role-badge").textContent =
       user.role.charAt(0).toUpperCase() + user.role.slice(1);
     document.getElementById("sidebar-user-name").textContent = user.name;
@@ -1043,7 +1075,7 @@
       var pass = document.getElementById("login-password").value;
       var found = db.users.find(function (u) { return u.email === email && u.password === pass; });
       if (!found) { showToast("Invalid credentials.", "error", "Login Failed"); return; }
-      window.localStorage.setItem(SESSION_KEY, String(found.id));
+      storageSet(SESSION_KEY, String(found.id));
       activeRoute = "dashboard";
       renderApp();
     });
@@ -1054,7 +1086,7 @@
         var email = btn.getAttribute("data-quick-login");
         var found = db.users.find(function (u) { return u.email === email; });
         if (found) {
-          window.localStorage.setItem(SESSION_KEY, String(found.id));
+          storageSet(SESSION_KEY, String(found.id));
           activeRoute = "dashboard";
           renderApp();
         }
@@ -1075,7 +1107,7 @@
     });
 
     document.getElementById("logout-btn").addEventListener("click", function () {
-      window.localStorage.removeItem(SESSION_KEY);
+      storageRemove(SESSION_KEY);
       renderApp();
     });
 

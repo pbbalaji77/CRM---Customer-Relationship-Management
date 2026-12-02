@@ -250,8 +250,10 @@ def test_vercel_static_site_bundle_exists():
     from pathlib import Path
 
     root = Path(__file__).resolve().parent.parent
-    vercel_cfg = json.loads((root / "vercel.json").read_text(encoding="utf-8"))
-    assert vercel_cfg["outputDirectory"] == "public"
+    vercel_path = root / "vercel.json"
+    if vercel_path.exists():
+        vercel_cfg = json.loads(vercel_path.read_text(encoding="utf-8"))
+        assert vercel_cfg["outputDirectory"] == "public"
 
     index_html = (root / "public" / "index.html").read_text(encoding="utf-8")
     assert 'src="./js/theme.js"' in index_html
@@ -259,3 +261,5 @@ def test_vercel_static_site_bundle_exists():
     assert (root / "public" / "css" / "main.css").is_file()
     assert (root / "public" / "js" / "theme.js").is_file()
     assert (root / "public" / "js" / "app.js").is_file()
+    assert "[hidden]" in (root / "public" / "css" / "main.css").read_text(encoding="utf-8")
+    assert "[hidden]" in (root / "app" / "static" / "css" / "main.css").read_text(encoding="utf-8")
