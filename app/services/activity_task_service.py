@@ -35,9 +35,7 @@ def list_activities(
 
 def create_activity(user: User, data: dict) -> Activity:
     """Log a customer interaction activity."""
-    customer = Customer.query.filter_by(
-        id=data["customer_id"], is_deleted=False
-    ).first()
+    customer = Customer.query.filter_by(id=data["customer_id"], is_deleted=False).first()
     if not customer:
         raise ServiceError("Customer not found.", status_code=404)
     if not can_access_owner_id(user, customer.owner_id):
@@ -104,9 +102,7 @@ def create_task(user: User, data: dict) -> Task:
         raise ServiceError("Managers can only assign tasks to their team.", status_code=403)
 
     if data.get("customer_id") is not None:
-        customer = Customer.query.filter_by(
-            id=data["customer_id"], is_deleted=False
-        ).first()
+        customer = Customer.query.filter_by(id=data["customer_id"], is_deleted=False).first()
         if not customer:
             raise ServiceError("Customer not found.", status_code=404)
         if not can_access_owner_id(user, customer.owner_id):

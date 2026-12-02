@@ -22,9 +22,7 @@ class AuditLog(db.Model):
     before_data = db.Column(db.JSON, nullable=True)
     after_data = db.Column(db.JSON, nullable=True)
     ip_address = db.Column(db.String(45), nullable=True)
-    created_at = db.Column(
-        db.DateTime(timezone=True), nullable=False, default=utcnow, index=True
-    )
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow, index=True)
 
     actor = db.relationship("User", foreign_keys=[user_id])
 
@@ -41,9 +39,7 @@ class AuditLog(db.Model):
             "before_data": self.before_data,
             "after_data": self.after_data,
             "ip_address": self.ip_address,
-            "created_at": (
-                ensure_utc(self.created_at).isoformat() if self.created_at else None
-            ),
+            "created_at": (ensure_utc(self.created_at).isoformat() if self.created_at else None),
         }
 
     def __repr__(self) -> str:

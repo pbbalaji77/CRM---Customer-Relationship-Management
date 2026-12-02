@@ -46,9 +46,7 @@ def authenticate_user(email: str, password: str, remember: bool = False) -> User
     if not user.check_password(password):
         max_attempts = current_app.config.get("MAX_FAILED_LOGINS", 5)
         lockout_minutes = current_app.config.get("LOCKOUT_MINUTES", 15)
-        user.register_failed_login(
-            max_attempts=max_attempts, lockout_minutes=lockout_minutes
-        )
+        user.register_failed_login(max_attempts=max_attempts, lockout_minutes=lockout_minutes)
         db.session.commit()
         if user.is_locked():
             raise AuthError(
@@ -83,9 +81,7 @@ def logout_current_user(user: User | None) -> None:
     logout_user()
 
 
-def change_user_password(
-    user: User, current_password: str, new_password: str
-) -> None:
+def change_user_password(user: User, current_password: str, new_password: str) -> None:
     """Verify current password and update to new bcrypt hash."""
     if not user.check_password(current_password):
         raise AuthError("Current password is incorrect.", status_code=400)

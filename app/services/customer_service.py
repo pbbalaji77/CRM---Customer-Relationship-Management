@@ -67,15 +67,11 @@ def _check_duplicate_customer(
         email_set, phone_set = _build_customer_duplicate_sets(exclude_id=exclude_id)
 
     if email.lower() in email_set:
-        raise ServiceError(
-            f"A customer with email '{email}' already exists.", status_code=409
-        )
+        raise ServiceError(f"A customer with email '{email}' already exists.", status_code=409)
 
     norm_phone = normalize_phone(phone)
     if norm_phone and norm_phone in phone_set:
-        raise ServiceError(
-            f"A customer with phone '{phone}' already exists.", status_code=409
-        )
+        raise ServiceError(f"A customer with phone '{phone}' already exists.", status_code=409)
 
 
 def list_customers(
@@ -120,9 +116,7 @@ def list_customers(
 
     sort_col = SORT_COLUMNS.get(sort_by, Customer.created_at)
     order_expr = asc(sort_col) if sort_dir == "asc" else desc(sort_col)
-    return query.order_by(order_expr).paginate(
-        page=page, per_page=per_page, error_out=False
-    )
+    return query.order_by(order_expr).paginate(page=page, per_page=per_page, error_out=False)
 
 
 def get_customer_for_user(user: User, customer_id: int) -> Customer:

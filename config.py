@@ -18,13 +18,9 @@ class BaseConfig:
     """Base configuration shared across all environments."""
 
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-insecure-secret-key-change-me")
-    SECURITY_PASSWORD_SALT = os.environ.get(
-        "SECURITY_PASSWORD_SALT", "dev-insecure-password-salt"
-    )
+    SECURITY_PASSWORD_SALT = os.environ.get("SECURITY_PASSWORD_SALT", "dev-insecure-password-salt")
 
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
-        "DATABASE_URL", "sqlite:///crm_dev.db"
-    )
+    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL", "sqlite:///crm_dev.db")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     # Session & Cookies
@@ -57,9 +53,7 @@ class BaseConfig:
     MAIL_USE_SSL = _as_bool(os.environ.get("MAIL_USE_SSL"), False)
     MAIL_USERNAME = os.environ.get("MAIL_USERNAME")
     MAIL_PASSWORD = os.environ.get("MAIL_PASSWORD")
-    MAIL_DEFAULT_SENDER = os.environ.get(
-        "MAIL_DEFAULT_SENDER", "noreply@crm.local"
-    )
+    MAIL_DEFAULT_SENDER = os.environ.get("MAIL_DEFAULT_SENDER", "noreply@crm.local")
     MAIL_SUPPRESS_SEND = _as_bool(os.environ.get("MAIL_SUPPRESS_SEND"), False)
 
     # OpenAPI / Swagger UI (flask-smorest)
@@ -112,13 +106,12 @@ class TestingConfig(BaseConfig):
 
     TESTING = True
     DEBUG = True
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
-        "TEST_DATABASE_URL", "sqlite:///:memory:"
-    )
+    SQLALCHEMY_DATABASE_URI = os.environ.get("TEST_DATABASE_URL", "sqlite:///:memory:")
     WTF_CSRF_ENABLED = False
     RATELIMIT_STORAGE_URI = "memory://"
     RATELIMIT_ENABLED = False
     SOCKETIO_MESSAGE_QUEUE = None
+    SOCKETIO_ASYNC_MODE = "threading"
     MAIL_SUPPRESS_SEND = True
     SCHEDULER_ENABLED = False
     SESSION_COOKIE_SECURE = False

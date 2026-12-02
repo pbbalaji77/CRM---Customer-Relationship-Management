@@ -105,9 +105,7 @@ def create():
         except ServiceError as err:
             flash(err.message, "danger")
 
-    return render_template(
-        "customers/form.html", customer=None, owners=_visible_users()
-    )
+    return render_template("customers/form.html", customer=None, owners=_visible_users())
 
 
 @customers_bp.get("/<int:customer_id>")
@@ -120,9 +118,7 @@ def detail(customer_id: int):
         flash(err.message, "danger")
         return redirect(url_for("customers.index"))
 
-    activities = list_activities(
-        current_user, page=1, per_page=25, customer_id=customer.id
-    ).items
+    activities = list_activities(current_user, page=1, per_page=25, customer_id=customer.id).items
     return render_template(
         "customers/detail.html",
         customer=customer,
@@ -169,9 +165,7 @@ def edit(customer_id: int):
         except ServiceError as err:
             flash(err.message, "danger")
 
-    return render_template(
-        "customers/form.html", customer=customer, owners=_visible_users()
-    )
+    return render_template("customers/form.html", customer=customer, owners=_visible_users())
 
 
 @customers_bp.post("/<int:customer_id>/delete")

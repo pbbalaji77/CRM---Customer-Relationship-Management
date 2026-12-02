@@ -28,11 +28,7 @@ def merge_sort(
         merged: list = []
         i = j = 0
         while i < len(left) and j < len(right):
-            take_left = (
-                left[i][0] >= right[j][0]
-                if reverse
-                else left[i][0] <= right[j][0]
-            )
+            take_left = left[i][0] >= right[j][0] if reverse else left[i][0] <= right[j][0]
             if take_left:
                 merged.append(left[i])
                 i += 1

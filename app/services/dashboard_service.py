@@ -41,9 +41,7 @@ def get_dashboard_metrics(user: User) -> dict:
         month_keys.append(f"{y:04d}-{m + 1:02d}")
 
     monthly_revenue: dict[str, float] = defaultdict(float)
-    deal_q = Deal.query.join(Customer).filter(
-        Customer.is_deleted.is_(False), Deal.status == "Won"
-    )
+    deal_q = Deal.query.join(Customer).filter(Customer.is_deleted.is_(False), Deal.status == "Won")
     if visible is not None:
         deal_q = deal_q.filter(Deal.owner_id.in_(visible))
 
@@ -57,8 +55,7 @@ def get_dashboard_metrics(user: User) -> dict:
             monthly_revenue[key] += val
 
     revenue_series = [
-        {"month": k, "revenue": round(monthly_revenue.get(k, 0.0), 2)}
-        for k in month_keys
+        {"month": k, "revenue": round(monthly_revenue.get(k, 0.0), 2)} for k in month_keys
     ]
 
     # 4. Top performers using TopKHeap

@@ -24,9 +24,7 @@ class Customer(TimestampMixin, SoftDeleteMixin, db.Model):
         index=True,
     )
 
-    owner = db.relationship(
-        "User", back_populates="customers", foreign_keys=[owner_id]
-    )
+    owner = db.relationship("User", back_populates="customers", foreign_keys=[owner_id])
     leads = db.relationship(
         "Lead",
         back_populates="customer",
@@ -65,15 +63,9 @@ class Customer(TimestampMixin, SoftDeleteMixin, db.Model):
             "owner_id": self.owner_id,
             "owner_name": self.owner.name if self.owner else None,
             "is_deleted": self.is_deleted,
-            "deleted_at": (
-                ensure_utc(self.deleted_at).isoformat() if self.deleted_at else None
-            ),
-            "created_at": (
-                ensure_utc(self.created_at).isoformat() if self.created_at else None
-            ),
-            "updated_at": (
-                ensure_utc(self.updated_at).isoformat() if self.updated_at else None
-            ),
+            "deleted_at": (ensure_utc(self.deleted_at).isoformat() if self.deleted_at else None),
+            "created_at": (ensure_utc(self.created_at).isoformat() if self.created_at else None),
+            "updated_at": (ensure_utc(self.updated_at).isoformat() if self.updated_at else None),
         }
 
     def __repr__(self) -> str:

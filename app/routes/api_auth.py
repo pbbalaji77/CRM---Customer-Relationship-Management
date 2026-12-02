@@ -82,9 +82,7 @@ def api_forgot_password(payload):
     """Send a password reset token to the user's email."""
     request_password_reset(payload["email"])
     return api_success(
-        data={
-            "message": "If an account exists for that email, reset instructions have been sent."
-        }
+        data={"message": "If an account exists for that email, reset instructions have been sent."}
     )
 
 

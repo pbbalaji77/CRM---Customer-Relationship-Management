@@ -66,9 +66,7 @@ def test_scheduler_dispatches_due_task_reminders_and_deal_won(
     count = run_due_reminders(app, horizon_minutes=60)
     assert count == 1
     assert db.session.get(Task, due_task.id).reminder_sent is True
-    assert Notification.query.filter_by(
-        user_id=executive_user.id, category="task_due"
-    ).count() == 1
+    assert Notification.query.filter_by(user_id=executive_user.id, category="task_due").count() == 1
 
     # Second run does not duplicate
     assert run_due_reminders(app, horizon_minutes=60) == 0
@@ -88,9 +86,7 @@ def test_scheduler_dispatches_due_task_reminders_and_deal_won(
             "status": "Won",
         },
     )
-    assert Notification.query.filter_by(
-        user_id=executive_user.id, category="deal_won"
-    ).count() == 1
+    assert Notification.query.filter_by(user_id=executive_user.id, category="deal_won").count() == 1
 
 
 def test_role_aware_dashboard_api_and_ui(

@@ -27,14 +27,10 @@ class Activity(TimestampMixin, db.Model):
     activity_type = db.Column(db.String(30), nullable=False, index=True)
     subject = db.Column(db.String(200), nullable=False)
     description = db.Column(db.Text, nullable=True)
-    occurred_at = db.Column(
-        db.DateTime(timezone=True), nullable=False, default=utcnow, index=True
-    )
+    occurred_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow, index=True)
 
     customer = db.relationship("Customer", back_populates="activities")
-    user = db.relationship(
-        "User", back_populates="activities", foreign_keys=[user_id]
-    )
+    user = db.relationship("User", back_populates="activities", foreign_keys=[user_id])
 
     def to_dict(self) -> dict:
         """Serialize activity record."""
@@ -47,15 +43,9 @@ class Activity(TimestampMixin, db.Model):
             "activity_type": self.activity_type,
             "subject": self.subject,
             "description": self.description,
-            "occurred_at": (
-                ensure_utc(self.occurred_at).isoformat() if self.occurred_at else None
-            ),
-            "created_at": (
-                ensure_utc(self.created_at).isoformat() if self.created_at else None
-            ),
-            "updated_at": (
-                ensure_utc(self.updated_at).isoformat() if self.updated_at else None
-            ),
+            "occurred_at": (ensure_utc(self.occurred_at).isoformat() if self.occurred_at else None),
+            "created_at": (ensure_utc(self.created_at).isoformat() if self.created_at else None),
+            "updated_at": (ensure_utc(self.updated_at).isoformat() if self.updated_at else None),
         }
 
     def __repr__(self) -> str:

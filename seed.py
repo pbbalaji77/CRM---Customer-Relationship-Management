@@ -116,9 +116,7 @@ def seed_demo_data(count: int = 25) -> dict[str, int]:
         db.session.flush()
 
         status = "Won" if stage == "Won" else ("Lost" if stage == "Lost" else "Open")
-        closed_at = (
-            now - timedelta(days=(idx % 5) * 28 + 3) if status != "Open" else None
-        )
+        closed_at = now - timedelta(days=(idx % 5) * 28 + 3) if status != "Open" else None
         deal = Deal(
             title=f"{customer.company} Annual Plan",
             customer_id=customer.id,

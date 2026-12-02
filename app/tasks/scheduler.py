@@ -13,9 +13,7 @@ from app.services.reminder_service import pop_due_tasks
 def run_due_reminders(app: Flask, horizon_minutes: int = 60) -> int:
     """Pop due tasks from MinHeapPriorityQueue and emit real-time notifications."""
     with app.app_context():
-        due_tasks = pop_due_tasks(
-            horizon_minutes=horizon_minutes, now=datetime.now(timezone.utc)
-        )
+        due_tasks = pop_due_tasks(horizon_minutes=horizon_minutes, now=datetime.now(timezone.utc))
         dispatched = 0
         for task in due_tasks:
             task.reminder_sent = True

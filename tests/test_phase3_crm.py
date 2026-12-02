@@ -116,16 +116,12 @@ def test_lead_stage_state_machine_and_kanban_ui(client, executive_user, login_as
     assert lead["stage"] == "New"
 
     # Invalid jump New -> Won must fail with 422
-    invalid = client.patch(
-        f"/api/v1/leads/{lead['id']}/stage", json={"stage": "Won"}
-    )
+    invalid = client.patch(f"/api/v1/leads/{lead['id']}/stage", json={"stage": "Won"})
     assert invalid.status_code == 422
 
     # Valid progression New -> Contacted -> Qualified -> Proposal -> Won
     for stage in ("Contacted", "Qualified", "Proposal", "Won"):
-        ok = client.patch(
-            f"/api/v1/leads/{lead['id']}/stage", json={"stage": stage}
-        )
+        ok = client.patch(f"/api/v1/leads/{lead['id']}/stage", json={"stage": stage})
         assert ok.status_code == 200
         assert ok.get_json()["data"]["stage"] == stage
 

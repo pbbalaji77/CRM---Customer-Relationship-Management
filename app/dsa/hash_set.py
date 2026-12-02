@@ -11,9 +11,7 @@ class HashSet:
     Space Complexity: O(N), where N is the number of unique keys stored.
     """
 
-    def __init__(
-        self, initial: Iterable[T] | None = None, initial_capacity: int = 16
-    ) -> None:
+    def __init__(self, initial: Iterable[T] | None = None, initial_capacity: int = 16) -> None:
         self._capacity = max(8, initial_capacity)
         self._buckets: list[list[T]] = [[] for _ in range(self._capacity)]
         self._size = 0

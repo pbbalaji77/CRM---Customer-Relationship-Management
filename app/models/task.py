@@ -38,9 +38,7 @@ class Task(TimestampMixin, db.Model):
     reminder_sent = db.Column(db.Boolean, nullable=False, default=False)
 
     customer = db.relationship("Customer", back_populates="tasks")
-    assignee = db.relationship(
-        "User", back_populates="assigned_tasks", foreign_keys=[assigned_to]
-    )
+    assignee = db.relationship("User", back_populates="assigned_tasks", foreign_keys=[assigned_to])
     creator = db.relationship("User", foreign_keys=[created_by])
 
     def to_dict(self) -> dict:
@@ -54,18 +52,12 @@ class Task(TimestampMixin, db.Model):
             "assigned_to": self.assigned_to,
             "assignee_name": self.assignee.name if self.assignee else None,
             "created_by": self.created_by,
-            "due_date": (
-                ensure_utc(self.due_date).isoformat() if self.due_date else None
-            ),
+            "due_date": (ensure_utc(self.due_date).isoformat() if self.due_date else None),
             "priority": self.priority,
             "status": self.status,
             "reminder_sent": self.reminder_sent,
-            "created_at": (
-                ensure_utc(self.created_at).isoformat() if self.created_at else None
-            ),
-            "updated_at": (
-                ensure_utc(self.updated_at).isoformat() if self.updated_at else None
-            ),
+            "created_at": (ensure_utc(self.created_at).isoformat() if self.created_at else None),
+            "updated_at": (ensure_utc(self.updated_at).isoformat() if self.updated_at else None),
         }
 
     def __repr__(self) -> str:

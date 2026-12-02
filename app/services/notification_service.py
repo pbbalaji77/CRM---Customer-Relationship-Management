@@ -41,9 +41,7 @@ def get_unread_count(user: User) -> int:
     return Notification.query.filter_by(user_id=user.id, is_read=False).count()
 
 
-def list_notifications(
-    user: User, page: int = 1, per_page: int = 20, unread_only: bool = False
-):
+def list_notifications(user: User, page: int = 1, per_page: int = 20, unread_only: bool = False):
     """List paginated notifications belonging to the user."""
     query = Notification.query.filter_by(user_id=user.id)
     if unread_only:
@@ -67,9 +65,6 @@ def mark_notification_read(user: User, notification_id: int) -> Notification:
 
 def mark_all_notifications_read(user: User) -> int:
     """Mark all unread notifications for the user as read."""
-    updated = (
-        Notification.query.filter_by(user_id=user.id, is_read=False)
-        .update({"is_read": True})
-    )
+    updated = Notification.query.filter_by(user_id=user.id, is_read=False).update({"is_read": True})
     db.session.commit()
     return updated

@@ -89,9 +89,7 @@ def sync_trie_remove(customer_id: int) -> None:
     trie.remove(customer_id)
 
 
-def autocomplete_customers(
-    user: User, prefix: str, limit: int = 10
-) -> list[dict]:
+def autocomplete_customers(user: User, prefix: str, limit: int = 10) -> list[dict]:
     """Return customer autocomplete matches from Trie respecting RBAC."""
     trie = ensure_trie_loaded()
     visible = accessible_owner_ids(user)
@@ -220,18 +218,14 @@ def lookup_deal_by_value(user: User, target_value: float) -> dict | None:
     visible = accessible_owner_ids(user)
     if visible is not None:
         query = query.filter(Deal.owner_id.in_(visible))
-    deals = merge_sort(
-        [d.to_dict() for d in query.all()], key=lambda d: d["value"], reverse=False
-    )
+    deals = merge_sort([d.to_dict() for d in query.all()], key=lambda d: d["value"], reverse=False)
     idx = binary_search(deals, target_value, key=lambda d: d["value"])
     return deals[idx] if idx != -1 else None
 
 
 def get_top_salespeople_by_revenue(user: User, k: int = 5) -> list[dict]:
     """Compute Top-K revenue leaderboard using custom TopKHeap."""
-    query = Deal.query.join(Customer).filter(
-        Customer.is_deleted.is_(False), Deal.status == "Won"
-    )
+    query = Deal.query.join(Customer).filter(Customer.is_deleted.is_(False), Deal.status == "Won")
     visible = accessible_owner_ids(user)
     if visible is not None:
         query = query.filter(Deal.owner_id.in_(visible))

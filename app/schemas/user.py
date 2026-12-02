@@ -12,9 +12,7 @@ class UserCreateSchema(Schema):
     name = fields.Str(required=True, validate=validate.Length(min=2, max=120))
     email = fields.Email(required=True)
     password = fields.Str(required=True, load_only=True)
-    role = fields.Str(
-        required=True, validate=validate.OneOf(USER_ROLES)
-    )
+    role = fields.Str(required=True, validate=validate.OneOf(USER_ROLES))
     manager_id = fields.Int(allow_none=True, load_default=None)
     is_active = fields.Bool(load_default=True)
 

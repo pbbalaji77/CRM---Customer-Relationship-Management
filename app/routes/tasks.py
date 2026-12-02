@@ -21,9 +21,7 @@ def index():
     page = max(1, request.args.get("page", 1, type=int))
     status = request.args.get("status") or None
     priority = request.args.get("priority") or None
-    pagination = list_tasks(
-        current_user, page=page, per_page=25, status=status, priority=priority
-    )
+    pagination = list_tasks(current_user, page=page, per_page=25, status=status, priority=priority)
     customers = list_customers(current_user, page=1, per_page=200).items
     ids = accessible_owner_ids(current_user)
     users_q = User.query.filter_by(is_active=True)

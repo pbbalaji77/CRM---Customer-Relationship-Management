@@ -81,17 +81,13 @@ class User(UserMixin, TimestampMixin, db.Model):
         """Hash and store password using bcrypt."""
         rounds = current_app.config.get("BCRYPT_LOG_ROUNDS", 12) if current_app else 12
         salt = bcrypt.gensalt(rounds=rounds)
-        self.password_hash = bcrypt.hashpw(
-            raw_password.encode("utf-8"), salt
-        ).decode("utf-8")
+        self.password_hash = bcrypt.hashpw(raw_password.encode("utf-8"), salt).decode("utf-8")
 
     def check_password(self, raw_password: str) -> bool:
         """Verify plaintext password against stored bcrypt hash."""
         if not self.password_hash:
             return False
-        return bcrypt.checkpw(
-            raw_password.encode("utf-8"), self.password_hash.encode("utf-8")
-        )
+        return bcrypt.checkpw(raw_password.encode("utf-8"), self.password_hash.encode("utf-8"))
 
     def is_locked(self) -> bool:
         """Return True if the account is currently locked out."""
@@ -99,9 +95,7 @@ class User(UserMixin, TimestampMixin, db.Model):
             return False
         return ensure_utc(self.locked_until) > utcnow()
 
-    def register_failed_login(
-        self, max_attempts: int = 5, lockout_minutes: int = 15
-    ) -> None:
+    def register_failed_login(self, max_attempts: int = 5, lockout_minutes: int = 15) -> None:
         """Increment failed login attempts and lock account if threshold exceeded."""
         self.failed_login_attempts += 1
         if self.failed_login_attempts >= max_attempts:
@@ -145,16 +139,10 @@ class User(UserMixin, TimestampMixin, db.Model):
             "is_active": self.is_active,
             "is_locked": self.is_locked(),
             "last_login_at": (
-                ensure_utc(self.last_login_at).isoformat()
-                if self.last_login_at
-                else None
+                ensure_utc(self.last_login_at).isoformat() if self.last_login_at else None
             ),
-            "created_at": (
-                ensure_utc(self.created_at).isoformat() if self.created_at else None
-            ),
-            "updated_at": (
-                ensure_utc(self.updated_at).isoformat() if self.updated_at else None
-            ),
+            "created_at": (ensure_utc(self.created_at).isoformat() if self.created_at else None),
+            "updated_at": (ensure_utc(self.updated_at).isoformat() if self.updated_at else None),
         }
 
     def __repr__(self) -> str:

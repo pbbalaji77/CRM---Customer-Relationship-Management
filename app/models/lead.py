@@ -31,9 +31,7 @@ class Lead(TimestampMixin, db.Model):
     notes = db.Column(db.Text, nullable=True)
 
     customer = db.relationship("Customer", back_populates="leads")
-    assignee = db.relationship(
-        "User", back_populates="leads", foreign_keys=[assigned_to]
-    )
+    assignee = db.relationship("User", back_populates="leads", foreign_keys=[assigned_to])
     deals = db.relationship("Deal", back_populates="lead", lazy="dynamic")
 
     def to_dict(self) -> dict:
@@ -48,17 +46,11 @@ class Lead(TimestampMixin, db.Model):
             "stage": self.stage,
             "source": self.source,
             "estimated_value": (
-                float(self.estimated_value)
-                if self.estimated_value is not None
-                else 0.0
+                float(self.estimated_value) if self.estimated_value is not None else 0.0
             ),
             "notes": self.notes,
-            "created_at": (
-                ensure_utc(self.created_at).isoformat() if self.created_at else None
-            ),
-            "updated_at": (
-                ensure_utc(self.updated_at).isoformat() if self.updated_at else None
-            ),
+            "created_at": (ensure_utc(self.created_at).isoformat() if self.created_at else None),
+            "updated_at": (ensure_utc(self.updated_at).isoformat() if self.updated_at else None),
         }
 
     def __repr__(self) -> str:

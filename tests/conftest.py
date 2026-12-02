@@ -43,9 +43,7 @@ def admin_user(db) -> User:
 @pytest.fixture()
 def manager_user(db) -> User:
     """Create and persist a Manager test user."""
-    user = User(
-        name="Manager User", email="manager@test.local", role="manager", is_active=True
-    )
+    user = User(name="Manager User", email="manager@test.local", role="manager", is_active=True)
     user.set_password("ManagerPass@123!")
     db.session.add(user)
     db.session.commit()

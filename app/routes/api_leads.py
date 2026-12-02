@@ -86,12 +86,8 @@ def api_update_lead(payload, lead_id: int):
 def api_transition_lead_stage(payload, lead_id: int):
     """Transition lead stage using the pipeline state machine."""
     try:
-        lead, previous_stage = transition_lead_stage(
-            current_user, lead_id, payload["stage"]
-        )
-        return api_success(
-            data={**lead.to_dict(), "previous_stage": previous_stage}
-        )
+        lead, previous_stage = transition_lead_stage(current_user, lead_id, payload["stage"])
+        return api_success(data={**lead.to_dict(), "previous_stage": previous_stage})
     except ServiceError as err:
         return api_error(err.message, status_code=err.status_code)
 

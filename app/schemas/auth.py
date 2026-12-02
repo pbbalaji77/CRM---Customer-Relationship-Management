@@ -61,6 +61,4 @@ class ResetPasswordSchema(Schema):
     @validates_schema
     def check_passwords_match(self, data: dict, **kwargs) -> None:
         if data.get("new_password") != data.get("confirm_password"):
-            raise ValidationError(
-                {"confirm_password": ["Passwords do not match."]}
-            )
+            raise ValidationError({"confirm_password": ["Passwords do not match."]})

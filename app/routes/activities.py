@@ -19,9 +19,7 @@ def index():
     """Activity timeline view across accessible customers."""
     page = max(1, request.args.get("page", 1, type=int))
     activity_type = request.args.get("activity_type") or None
-    pagination = list_activities(
-        current_user, page=page, per_page=25, activity_type=activity_type
-    )
+    pagination = list_activities(current_user, page=page, per_page=25, activity_type=activity_type)
     customers = list_customers(current_user, page=1, per_page=200).items
     return render_template(
         "activities/index.html",

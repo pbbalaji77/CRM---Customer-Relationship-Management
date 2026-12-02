@@ -142,9 +142,7 @@ def test_undo_stack_and_hash_set():
     assert "key_5@test.com" not in h
 
 
-def test_dsa_wired_into_crm_endpoints(
-    client, admin_user, executive_user, manager_user, login_as
-):
+def test_dsa_wired_into_crm_endpoints(client, admin_user, executive_user, manager_user, login_as):
     """Verify Trie autocomplete, LRU cache, Deal sort/search/leaderboard, and Undo endpoints."""
     login_as(admin_user.email, "AdminPass@123!")
 
@@ -175,17 +173,17 @@ def test_dsa_wired_into_crm_endpoints(
 
     # Soft delete customer -> removed from Trie, then Undo via Stack restores it!
     client.delete(f"/api/v1/customers/{c1['id']}")
-    after_del = client.get("/api/customers/autocomplete?q=acme+alpha").get_json()[
-        "data"
-    ]["suggestions"]
+    after_del = client.get("/api/customers/autocomplete?q=acme+alpha").get_json()["data"][
+        "suggestions"
+    ]
     assert after_del == []
 
     undo_del = client.post("/api/v1/undo")
     assert undo_del.status_code == 200
     assert undo_del.get_json()["data"]["undone"] == "customer_delete"
-    after_undo = client.get("/api/customers/autocomplete?q=acme+alpha").get_json()[
-        "data"
-    ]["suggestions"]
+    after_undo = client.get("/api/customers/autocomplete?q=acme+alpha").get_json()["data"][
+        "suggestions"
+    ]
     assert len(after_undo) == 1
 
     # Lead stage change + Undo via Stack

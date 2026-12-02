@@ -34,9 +34,7 @@ class Notification(TimestampMixin, db.Model):
             "category": self.category,
             "is_read": self.is_read,
             "link": self.link,
-            "created_at": (
-                ensure_utc(self.created_at).isoformat() if self.created_at else None
-            ),
+            "created_at": (ensure_utc(self.created_at).isoformat() if self.created_at else None),
         }
 
     def __repr__(self) -> str:

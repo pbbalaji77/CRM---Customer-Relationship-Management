@@ -56,22 +56,14 @@ class Deal(TimestampMixin, db.Model):
             "value": float(self.value) if self.value is not None else 0.0,
             "currency": self.currency,
             "expected_close_date": (
-                self.expected_close_date.isoformat()
-                if self.expected_close_date
-                else None
+                self.expected_close_date.isoformat() if self.expected_close_date else None
             ),
             "probability": self.probability,
             "status": self.status,
-            "closed_at": (
-                ensure_utc(self.closed_at).isoformat() if self.closed_at else None
-            ),
+            "closed_at": (ensure_utc(self.closed_at).isoformat() if self.closed_at else None),
             "notes": self.notes,
-            "created_at": (
-                ensure_utc(self.created_at).isoformat() if self.created_at else None
-            ),
-            "updated_at": (
-                ensure_utc(self.updated_at).isoformat() if self.updated_at else None
-            ),
+            "created_at": (ensure_utc(self.created_at).isoformat() if self.created_at else None),
+            "updated_at": (ensure_utc(self.updated_at).isoformat() if self.updated_at else None),
         }
 
     def __repr__(self) -> str:

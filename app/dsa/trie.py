@@ -96,10 +96,7 @@ class CustomerTrie:
         while stack and len(results) < limit:
             curr = stack.pop()
             for record in curr.records.values():
-                if (
-                    allowed_owner_ids is None
-                    or record.get("owner_id") in allowed_owner_ids
-                ):
+                if allowed_owner_ids is None or record.get("owner_id") in allowed_owner_ids:
                     results.append(record)
                     if len(results) >= limit:
                         break

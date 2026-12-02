@@ -47,9 +47,7 @@ def get_deal_for_user(user: User, deal_id: int) -> Deal:
 
 def create_deal(user: User, data: dict) -> Deal:
     """Create a commercial deal linked to an active customer."""
-    customer = Customer.query.filter_by(
-        id=data["customer_id"], is_deleted=False
-    ).first()
+    customer = Customer.query.filter_by(id=data["customer_id"], is_deleted=False).first()
     if not customer:
         raise ServiceError("Customer not found.", status_code=404)
     if not can_access_owner_id(user, customer.owner_id):
