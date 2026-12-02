@@ -784,7 +784,7 @@
       '<section class="card"><div class="card-header"><h2 class="card-title">Deals (' + deals.length + ')</h2>' +
         '<div style="display:flex;gap:0.4rem;">' +
           '<select id="deal-algo" class="form-select" style="width:140px;"><option value="merge"' + (dealSort.algo === "merge" ? " selected" : "") + '>Merge Sort</option><option value="quick"' + (dealSort.algo === "quick" ? " selected" : "") + ">Quick Sort</option></select>" +
-          '<select id="deal-dir" class="form-select" style="width:130px;"><option value="desc"' + (dealSort.dir === "desc" ? " selected" : "") + '>Value High-Low</option><option value="asc"' + (dealSort.dir === "asc" ? " selected" : "") + ">Value Low-High</option></select>' +
+          '<select id="deal-dir" class="form-select" style="width:130px;"><option value="desc"' + (dealSort.dir === "desc" ? " selected" : "") + '>Value High-Low</option><option value="asc"' + (dealSort.dir === "asc" ? " selected" : "") + '>Value Low-High</option></select>' +
         "</div></div>" +
         '<div class="table-wrap"><table class="table"><thead><tr><th>Title</th><th>Customer</th><th>Value</th><th>Prob.</th><th>Status</th><th>Owner</th><th>Actions</th></tr></thead><tbody>' +
           deals.map(function (d) {
