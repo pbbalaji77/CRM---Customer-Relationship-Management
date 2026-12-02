@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}404 Not Found | CRM Pro{% endblock %}
+{% block auth_content %}
+<div class="auth-card" style="text-align:center;">
+  <h1 style="font-size:2.5rem;margin:0;color:var(--primary);">404</h1>
+  <h2>Page Not Found</h2>
+  <p style="color:var(--text-muted);">{{ message or "The requested page could not be found." }}</p>
+  <a href="{{ url_for('auth.index') }}" class="btn btn-primary">Return Home</a>
+</div>
+{% endblock %}

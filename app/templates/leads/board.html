@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Pipeline Board | CRM Pro{% endblock %}
+{% block page_title %}Lead Pipeline (Kanban){% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-header" style="flex-wrap:wrap;">
+    <h2 class="card-title">Add New Lead</h2>
+    <button id="undo-action-btn" type="button" class="btn btn-secondary btn-sm">Undo Last Stage Change</button>
+  </div>
+  <form method="post" action="{{ url_for('leads.create') }}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.6rem;align-items:end;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div>
+      <label class="form-label" for="l-title">Lead Title *</label>
+      <input class="form-control" id="l-title" name="title" required />
+    </div>
+    <div>
+      <label class="form-label" for="l-cust">Customer *</label>
+      <select class="form-select" id="l-cust" name="customer_id" required>
+        {% for c in customers %}
+        <option value="{{ c.id }}">{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="l-val">Est. Value ($)</label>
+      <input class="form-control" id="l-val" name="estimated_value" type="number" min="0" step="0.01" value="0" />
+    </div>
+    <div>
+      <label class="form-label" for="l-owner">Assignee</label>
+      <select class="form-select" id="l-owner" name="assigned_to">
+        {% for o in owners %}
+        <option value="{{ o.id }}" {% if o.id == current_user.id %}selected{% endif %}>{{ o.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="l-src">Source</label>
+      <input class="form-control" id="l-src" name="source" placeholder="Website, Referral..." />
+    </div>
+    <button type="submit" class="btn btn-primary">Add Lead</button>
+  </form>
+</section>
+
+<div id="kanban-board" class="kanban-board" aria-label="Lead pipeline Kanban board">
+  {% for stage in stages %}
+  <div class="kanban-col" data-stage="{{ stage }}">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.7rem;">
+      <strong>{{ stage }}</strong>
+      <span class="badge badge-primary">{{ columns[stage]|length }}</span>
+    </div>
+    <div class="kanban-list">
+      {% for lead in columns[stage] %}
+      <article class="kanban-card" draggable="true" data-lead-id="{{ lead.id }}" tabindex="0">
+        <div style="font-weight:600;">{{ lead.title }}</div>
+        <div style="font-size:0.85rem;color:var(--text-muted);">{{ lead.customer.name if lead.customer else '' }}</div>
+        <div style="display:flex;justify-content:space-between;margin-top:0.5rem;font-size:0.82rem;">
+          <span>${{ "%.0f"|format(lead.estimated_value or 0) }}</span>
+          <span>{{ lead.assignee.name if lead.assignee else 'Unassigned' }}</span>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/kanban.js') }}"></script>
+{% endblock %}

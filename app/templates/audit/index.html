@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Audit Log | CRM Pro{% endblock %}
+{% block page_title %}System Audit Log{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-header" style="flex-wrap:wrap;">
+    <h2 class="card-title">Audit Trail ({{ pagination.total }} events)</h2>
+    <form method="get" action="{{ url_for('audit.index') }}" style="display:flex;gap:0.5rem;">
+      <input class="form-control" name="entity_type" value="{{ entity_type }}" placeholder="Entity (Customer, Lead...)" />
+      <input class="form-control" name="action" value="{{ action }}" placeholder="Action (CREATE, UPDATE...)" />
+      <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+    </form>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Actor</th>
+          <th>Action</th>
+          <th>Entity</th>
+          <th>Before</th>
+          <th>After</th>
+          <th>IP</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in logs %}
+        <tr>
+          <td>{{ entry.created_at.strftime('%Y-%m-%d %H:%M:%S') if entry.created_at else '' }}</td>
+          <td>{{ entry.actor.email if entry.actor else 'System' }}</td>
+          <td><span class="badge badge-primary">{{ entry.action }}</span></td>
+          <td>{{ entry.entity_type }} #{{ entry.entity_id or '-' }}</td>
+          <td><code style="font-size:0.75rem;">{{ entry.before_data or '-' }}</code></td>
+          <td><code style="font-size:0.75rem;">{{ entry.after_data or '-' }}</code></td>
+          <td>{{ entry.ip_address or '-' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty-state">No audit events recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

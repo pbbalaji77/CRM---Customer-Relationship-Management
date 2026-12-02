@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}User Management | CRM Pro{% endblock %}
+{% block page_title %}User Administration{% endblock %}
+{% block content %}
+<div class="grid-2" style="grid-template-columns: 1fr 2fr;">
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Create User</h2>
+    </div>
+    <form method="post" action="{{ url_for('users.create') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div class="form-group">
+        <label class="form-label" for="u-name">Full Name</label>
+        <input class="form-control" id="u-name" name="name" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="u-email">Email</label>
+        <input class="form-control" id="u-email" name="email" type="email" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="u-password">Initial Password</label>
+        <input class="form-control" id="u-password" name="password" type="password" required minlength="8" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="u-role">Role</label>
+        <select class="form-select" id="u-role" name="role">
+          {% for r in roles %}
+          <option value="{{ r }}">{{ r|capitalize }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="u-manager">Reports To (for Executives)</label>
+        <select class="form-select" id="u-manager" name="manager_id">
+          <option value="">-- None --</option>
+          {% for m in managers %}
+          <option value="{{ m.id }}">{{ m.name }} ({{ m.role }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Team Members ({{ pagination.total }})</h2>
+      <form method="get" action="{{ url_for('users.index') }}" style="display:flex;gap:0.5rem;">
+        <select class="form-select" name="role" aria-label="Filter by role">
+          <option value="">All Roles</option>
+          {% for r in roles %}
+          <option value="{{ r }}" {% if role_filter == r %}selected{% endif %}>{{ r|capitalize }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+      </form>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td><strong>{{ u.name }}</strong></td>
+            <td>{{ u.email }}</td>
+            <td><span class="badge badge-primary">{{ u.role }}</span></td>
+            <td>
+              {% if u.is_locked() %}
+                <span class="badge badge-danger">Locked</span>
+              {% elif u.is_active %}
+                <span class="badge badge-success">Active</span>
+              {% else %}
+                <span class="badge badge-warning">Inactive</span>
+              {% endif %}
+            </td>
+            <td style="display:flex;gap:0.4rem;">
+              <form method="post" action="{{ url_for('users.toggle_active', user_id=u.id) }}" style="margin:0;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="action" value="toggle" />
+                <button type="submit" class="btn btn-secondary btn-sm">
+                  {{ 'Disable' if u.is_active else 'Enable' }}
+                </button>
+              </form>
+              {% if u.is_locked() %}
+              <form method="post" action="{{ url_for('users.toggle_active', user_id=u.id) }}" style="margin:0;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="action" value="unlock" />
+                <button type="submit" class="btn btn-primary btn-sm">Unlock</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="empty-state">No users found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

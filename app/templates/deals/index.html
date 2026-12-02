@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Deals | CRM Pro{% endblock %}
+{% block page_title %}Deals &amp; Revenue{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Create Deal</h2>
+  </div>
+  <form method="post" action="{{ url_for('deals.create') }}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.6rem;align-items:end;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div>
+      <label class="form-label" for="d-title">Deal Title *</label>
+      <input class="form-control" id="d-title" name="title" required />
+    </div>
+    <div>
+      <label class="form-label" for="d-cust">Customer *</label>
+      <select class="form-select" id="d-cust" name="customer_id" required>
+        {% for c in customers %}
+        <option value="{{ c.id }}">{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="d-val">Value *</label>
+      <input class="form-control" id="d-val" name="value" type="number" min="0" step="0.01" required />
+    </div>
+    <div>
+      <label class="form-label" for="d-curr">Currency</label>
+      <input class="form-control" id="d-curr" name="currency" value="USD" maxlength="10" />
+    </div>
+    <div>
+      <label class="form-label" for="d-prob">Probability (%)</label>
+      <input class="form-control" id="d-prob" name="probability" type="number" min="0" max="100" value="50" />
+    </div>
+    <div>
+      <label class="form-label" for="d-date">Expected Close</label>
+      <input class="form-control" id="d-date" name="expected_close_date" type="date" />
+    </div>
+    <div>
+      <label class="form-label" for="d-owner">Owner</label>
+      <select class="form-select" id="d-owner" name="owner_id">
+        {% for o in owners %}
+        <option value="{{ o.id }}" {% if o.id == current_user.id %}selected{% endif %}>{{ o.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Add Deal</button>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Deals ({{ pagination.total }})</h2>
+    <form method="get" action="{{ url_for('deals.index') }}" style="display:flex;gap:0.4rem;">
+      <select class="form-select" name="status" aria-label="Filter status">
+        <option value="">All Statuses</option>
+        {% for s in statuses %}
+        <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+    </form>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Customer</th>
+          <th>Value</th>
+          <th>Probability</th>
+          <th>Expected Close</th>
+          <th>Owner</th>
+          <th>Status</th>
+          <th>Quick Update</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in deals %}
+        <tr>
+          <td><strong>{{ d.title }}</strong></td>
+          <td>{{ d.customer.name if d.customer else '-' }}</td>
+          <td>{{ d.currency }} {{ "%.2f"|format(d.value or 0) }}</td>
+          <td>{{ d.probability }}%</td>
+          <td>{{ d.expected_close_date or '-' }}</td>
+          <td>{{ d.owner.name if d.owner else '-' }}</td>
+          <td>
+            <span class="badge {% if d.status == 'Won' %}badge-success{% elif d.status == 'Lost' %}badge-danger{% else %}badge-primary{% endif %}">
+              {{ d.status }}
+            </span>
+          </td>
+          <td style="display:flex;gap:0.35rem;">
+            <form method="post" action="{{ url_for('deals.update_status', deal_id=d.id) }}" style="margin:0;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="status" value="Won" />
+              <button type="submit" class="btn btn-secondary btn-sm">Won</button>
+            </form>
+            <form method="post" action="{{ url_for('deals.update_status', deal_id=d.id) }}" style="margin:0;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="status" value="Lost" />
+              <button type="submit" class="btn btn-secondary btn-sm">Lost</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty-state">No deals found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

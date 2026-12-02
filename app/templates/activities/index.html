@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Activities | CRM Pro{% endblock %}
+{% block page_title %}Activity Timeline{% endblock %}
+{% block content %}
+<div class="grid-2" style="grid-template-columns:1fr 2fr;">
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Log Activity</h2>
+    </div>
+    <form method="post" action="{{ url_for('activities.create') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div class="form-group">
+        <label class="form-label" for="a-cust">Customer *</label>
+        <select class="form-select" id="a-cust" name="customer_id" required>
+          {% for c in customers %}
+          <option value="{{ c.id }}">{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="a-type">Type</label>
+        <select class="form-select" id="a-type" name="activity_type">
+          {% for t in activity_types %}
+          <option value="{{ t }}">{{ t|capitalize }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="a-subj">Subject *</label>
+        <input class="form-control" id="a-subj" name="subject" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="a-desc">Description</label>
+        <textarea class="form-control" id="a-desc" name="description" rows="3"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Log Activity</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Recent Interactions</h2>
+      <form method="get" action="{{ url_for('activities.index') }}" style="display:flex;gap:0.4rem;">
+        <select class="form-select" name="activity_type" aria-label="Filter type">
+          <option value="">All Types</option>
+          {% for t in activity_types %}
+          <option value="{{ t }}" {% if type_filter == t %}selected{% endif %}>{{ t|capitalize }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+      </form>
+    </div>
+    {% for a in activities %}
+    <div style="border-left:3px solid var(--primary);padding-left:0.9rem;margin-bottom:1rem;">
+      <div>
+        <span class="badge badge-info">{{ a.activity_type|upper }}</span>
+        <strong>{{ a.subject }}</strong>
+        <span style="color:var(--text-muted);font-size:0.85rem;">
+          — {{ a.customer.name if a.customer else '' }} ({{ a.user.name if a.user else 'System' }},
+          {{ a.occurred_at.strftime('%Y-%m-%d %H:%M') if a.occurred_at else '' }})
+        </span>
+      </div>
+      {% if a.description %}<p style="margin:0.25rem 0 0;">{{ a.description }}</p>{% endif %}
+    </div>
+    {% else %}
+    <p class="empty-state">No activities logged yet.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

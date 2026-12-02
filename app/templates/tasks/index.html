@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Tasks | CRM Pro{% endblock %}
+{% block page_title %}Tasks &amp; Reminders{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Create Task</h2>
+  </div>
+  <form method="post" action="{{ url_for('tasks.create') }}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.6rem;align-items:end;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div>
+      <label class="form-label" for="t-title">Title *</label>
+      <input class="form-control" id="t-title" name="title" required />
+    </div>
+    <div>
+      <label class="form-label" for="t-due">Due Date/Time *</label>
+      <input class="form-control" id="t-due" name="due_date" type="datetime-local" required />
+    </div>
+    <div>
+      <label class="form-label" for="t-prio">Priority</label>
+      <select class="form-select" id="t-prio" name="priority">
+        {% for p in priorities %}
+        <option value="{{ p }}" {% if p == 'medium' %}selected{% endif %}>{{ p|capitalize }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="t-assign">Assign To</label>
+      <select class="form-select" id="t-assign" name="assigned_to">
+        {% for a in assignees %}
+        <option value="{{ a.id }}" {% if a.id == current_user.id %}selected{% endif %}>{{ a.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="t-cust">Customer</label>
+      <select class="form-select" id="t-cust" name="customer_id">
+        <option value="">-- Optional --</option>
+        {% for c in customers %}
+        <option value="{{ c.id }}">{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Add Task</button>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Task Queue ({{ pagination.total }})</h2>
+    <form method="get" action="{{ url_for('tasks.index') }}" style="display:flex;gap:0.4rem;">
+      <select class="form-select" name="status" aria-label="Filter status">
+        <option value="">All Statuses</option>
+        {% for s in statuses %}
+        <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s|replace('_', ' ')|capitalize }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+    </form>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Customer</th>
+          <th>Assignee</th>
+          <th>Due</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tasks %}
+        <tr>
+          <td><strong>{{ t.title }}</strong></td>
+          <td>{{ t.customer.name if t.customer else '-' }}</td>
+          <td>{{ t.assignee.name if t.assignee else '-' }}</td>
+          <td>{{ t.due_date.strftime('%Y-%m-%d %H:%M') if t.due_date else '-' }}</td>
+          <td>
+            <span class="badge {% if t.priority in ('urgent', 'high') %}badge-danger{% elif t.priority == 'medium' %}badge-warning{% else %}badge-info{% endif %}">
+              {{ t.priority }}
+            </span>
+          </td>
+          <td><span class="badge badge-primary">{{ t.status }}</span></td>
+          <td>
+            {% if t.status != 'completed' %}
+            <form method="post" action="{{ url_for('tasks.update_status', task_id=t.id) }}" style="margin:0;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="status" value="completed" />
+              <button type="submit" class="btn btn-secondary btn-sm">Mark Done</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty-state">No tasks scheduled.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

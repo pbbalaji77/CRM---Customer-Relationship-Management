@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}My Profile | CRM Pro{% endblock %}
+{% block page_title %}Account Profile{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Profile Details</h2>
+      <span class="badge badge-primary">{{ current_user.role|capitalize }}</span>
+    </div>
+    <form method="post" action="{{ url_for('auth.profile') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="action" value="profile" />
+      <div class="form-group">
+        <label class="form-label" for="profile-name">Full Name</label>
+        <input class="form-control" id="profile-name" name="name" type="text" value="{{ current_user.name }}" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="profile-email">Email</label>
+        <input class="form-control" id="profile-email" type="email" value="{{ current_user.email }}" disabled />
+      </div>
+      <button type="submit" class="btn btn-primary">Save Profile</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Change Password</h2>
+    </div>
+    <form method="post" action="{{ url_for('auth.profile') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="action" value="password" />
+      <div class="form-group">
+        <label class="form-label" for="current_password">Current Password</label>
+        <input class="form-control" id="current_password" name="current_password" type="password" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="new_password">New Password</label>
+        <input class="form-control" id="new_password" name="new_password" type="password" required minlength="8" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="confirm_password">Confirm New Password</label>
+        <input class="form-control" id="confirm_password" name="confirm_password" type="password" required minlength="8" />
+      </div>
+      <button type="submit" class="btn btn-primary">Change Password</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

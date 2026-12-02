@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRM Pro | Serverless Static Edition</title>
+  <link rel="stylesheet" href="./css/main.css" />
+  <script src="./js/theme.js"></script>
+</head>
+<body>
+  <!-- Auth View (shown when signed out) -->
+  <div id="auth-view" class="auth-wrapper">
+    <div style="width:100%;max-width:440px;">
+      <div class="auth-theme-bar">
+        <div class="theme-switcher" role="group" aria-label="Theme mode">
+          <button type="button" class="theme-btn" data-theme-choice="default" aria-pressed="false">Default</button>
+          <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+      <div class="auth-card">
+        <h1 style="margin-top:0;font-size:1.5rem;">Sign in to CRM Pro</h1>
+        <p style="color:var(--text-muted);margin-bottom:1.25rem;">
+          Browser-powered mode (persists locally in your browser — zero server required).
+        </p>
+        <form id="login-form">
+          <div class="form-group">
+            <label class="form-label" for="login-email">Email</label>
+            <input class="form-control" id="login-email" type="email" value="admin@crm.local" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="login-password">Password</label>
+            <input class="form-control" id="login-password" type="password" value="Admin@123456!" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+        </form>
+        <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);">
+          <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.5rem;">Quick Role Demo Sign-In:</div>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" data-quick-login="admin@crm.local">Admin</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-quick-login="manager@crm.local">Manager</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-quick-login="alex@crm.local">Executive</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace Shell (shown when signed in) -->
+  <div id="app-view" class="app-shell" hidden>
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <span>CRM Pro</span>
+        <span id="user-role-badge" class="badge badge-primary">Admin</span>
+      </div>
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <button type="button" class="nav-link active" data-route="dashboard">Dashboard</button>
+        <button type="button" class="nav-link" data-route="customers">Customers</button>
+        <button type="button" class="nav-link" data-route="leads">Pipeline Board</button>
+        <button type="button" class="nav-link" data-route="deals">Deals</button>
+        <button type="button" class="nav-link" data-route="activities">Activities</button>
+        <button type="button" class="nav-link" data-route="tasks">Tasks</button>
+        <button type="button" class="nav-link" data-route="notifications">Notifications</button>
+        <button type="button" class="nav-link" data-route="reports">Reports</button>
+        <button type="button" class="nav-link" data-route="users" id="nav-users">Users</button>
+        <button type="button" class="nav-link" data-route="audit" id="nav-audit">Audit Log</button>
+        <button type="button" class="nav-link" data-route="profile">Profile</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div><strong id="sidebar-user-name">System Administrator</strong></div>
+        <div id="sidebar-user-email" style="color:#94a3b8;">admin@crm.local</div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebar-toggle" class="menu-toggle" type="button" aria-label="Toggle menu">&#9776;</button>
+          <strong id="page-title">Sales Dashboard</strong>
+        </div>
+        <div class="topbar-right">
+          <div class="theme-switcher" role="group" aria-label="Theme mode">
+            <button type="button" class="theme-btn" data-theme-choice="default" aria-pressed="false">Default</button>
+            <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+            <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Dark</button>
+          </div>
+          <button type="button" id="bell-nav-btn" class="bell-btn" aria-label="Notifications">
+            <span aria-hidden="true">&#128276;</span>
+            <span id="notification-bell-count" class="bell-count" hidden>0</span>
+          </button>
+          <button type="button" id="reset-demo-btn" class="btn btn-secondary btn-sm">Reset Demo Data</button>
+          <button type="button" id="logout-btn" class="btn btn-secondary btn-sm">Sign Out</button>
+        </div>
+      </header>
+
+      <main id="main-content" class="content"></main>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ customer.name }} | CRM Pro{% endblock %}
+{% block page_title %}{{ customer.name }}{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Customer Information</h2>
+      <a href="{{ url_for('customers.edit', customer_id=customer.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+    </div>
+    <p><strong>Email:</strong> {{ customer.email }}</p>
+    <p><strong>Phone:</strong> {{ customer.phone or '-' }}</p>
+    <p><strong>Company:</strong> {{ customer.company or '-' }}</p>
+    <p><strong>City:</strong> {{ customer.city or '-' }}</p>
+    <p><strong>Address:</strong> {{ customer.address or '-' }}</p>
+    <p><strong>Owner:</strong> {{ customer.owner.name if customer.owner else '-' }}</p>
+    <p><strong>Notes:</strong> {{ customer.notes or 'No notes yet.' }}</p>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Log Interaction</h2>
+    </div>
+    <form method="post" action="{{ url_for('activities.create') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="customer_id" value="{{ customer.id }}" />
+      <input type="hidden" name="next" value="{{ url_for('customers.detail', customer_id=customer.id) }}" />
+      <div class="form-group">
+        <label class="form-label" for="act-type">Type</label>
+        <select class="form-select" id="act-type" name="activity_type">
+          <option value="call">Call</option>
+          <option value="meeting">Meeting</option>
+          <option value="email">Email</option>
+          <option value="note">Note</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="act-subject">Subject</label>
+        <input class="form-control" id="act-subject" name="subject" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="act-desc">Details</label>
+        <textarea class="form-control" id="act-desc" name="description" rows="3"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Add Activity</button>
+    </form>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Activity Timeline</h2>
+  </div>
+  {% for a in activities %}
+  <div style="border-left:3px solid var(--primary);padding-left:0.85rem;margin-bottom:0.9rem;">
+    <div>
+      <span class="badge badge-info">{{ a.activity_type|upper }}</span>
+      <strong>{{ a.subject }}</strong>
+      <small style="color:var(--text-muted);">{{ a.occurred_at.strftime('%Y-%m-%d %H:%M') if a.occurred_at else '' }} by {{ a.user.name if a.user else 'System' }}</small>
+    </div>
+    {% if a.description %}<p style="margin:0.25rem 0 0;">{{ a.description }}</p>{% endif %}
+  </div>
+  {% else %}
+  <p class="empty-state">No activities recorded yet.</p>
+  {% endfor %}
+</section>
+{% endblock %}

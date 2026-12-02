@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | CRM Pro{% endblock %}
+{% block page_title %}Sales Dashboard{% endblock %}
+{% block content %}
+<div class="grid-4" style="margin-bottom:1.25rem;">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Customers</div>
+    <div class="kpi-value">{{ metrics.total_customers }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Active Pipeline Leads</div>
+    <div class="kpi-value">{{ metrics.total_leads }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Total Won Revenue</div>
+    <div class="kpi-value">${{ "{:,.2f}".format(metrics.total_won_revenue) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Tasks Due Today</div>
+    <div class="kpi-value">{{ metrics.tasks_due_today_count }}</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-header"><h2 class="card-title">Leads by Stage (Funnel)</h2></div>
+    <canvas id="leads-funnel-chart" aria-label="Leads funnel chart"></canvas>
+  </section>
+  <section class="card">
+    <div class="card-header"><h2 class="card-title">Revenue Won per Month</h2></div>
+    <canvas id="revenue-line-chart" aria-label="Monthly won revenue chart"></canvas>
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-header"><h2 class="card-title">Top Performers (Top-K Heap)</h2></div>
+    <canvas id="top-performers-chart" aria-label="Top performers bar chart"></canvas>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Tasks Due Today</h2>
+      <a href="{{ url_for('tasks.index') }}" class="btn btn-secondary btn-sm">View All Tasks</a>
+    </div>
+    {% if metrics.tasks_due_today %}
+    <ul style="list-style:none;padding:0;margin:0;">
+      {% for t in metrics.tasks_due_today %}
+      <li style="padding:0.55rem 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong>{{ t.title }}</strong>
+          <div style="font-size:0.82rem;color:var(--text-muted);">{{ t.assignee_name or '' }}</div>
+        </div>
+        <span class="badge badge-warning">{{ t.priority }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-state">No tasks due today.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script type="module" src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

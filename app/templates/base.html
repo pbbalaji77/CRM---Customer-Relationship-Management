@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <title>{% block title %}CRM Pro{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  {% if current_user.is_authenticated %}
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <span>CRM Pro</span>
+        <span class="badge badge-primary">{{ current_user.role|capitalize }}</span>
+      </div>
+      <nav class="sidebar-nav">
+        {% if has_endpoint('dashboard.index') %}
+        <a class="nav-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}" href="{{ url_for('dashboard.index') }}">Dashboard</a>
+        {% endif %}
+        {% if has_endpoint('customers.index') %}
+        <a class="nav-link {% if request.endpoint and request.endpoint.startswith('customers.') %}active{% endif %}" href="{{ url_for('customers.index') }}">Customers</a>
+        {% endif %}
+        {% if has_endpoint('leads.board') %}
+        <a class="nav-link {% if request.endpoint and request.endpoint.startswith('leads.') %}active{% endif %}" href="{{ url_for('leads.board') }}">Pipeline Board</a>
+        {% endif %}
+        {% if has_endpoint('deals.index') %}
+        <a class="nav-link {% if request.endpoint and request.endpoint.startswith('deals.') %}active{% endif %}" href="{{ url_for('deals.index') }}">Deals</a>
+        {% endif %}
+        {% if has_endpoint('activities.index') %}
+        <a class="nav-link {% if request.endpoint and request.endpoint.startswith('activities.') %}active{% endif %}" href="{{ url_for('activities.index') }}">Activities</a>
+        {% endif %}
+        {% if has_endpoint('tasks.index') %}
+        <a class="nav-link {% if request.endpoint and request.endpoint.startswith('tasks.') %}active{% endif %}" href="{{ url_for('tasks.index') }}">Tasks</a>
+        {% endif %}
+        {% if has_endpoint('notifications.index') %}
+        <a class="nav-link {% if request.endpoint and request.endpoint.startswith('notifications.') %}active{% endif %}" href="{{ url_for('notifications.index') }}">Notifications</a>
+        {% endif %}
+        {% if has_endpoint('reports.index') %}
+        <a class="nav-link {% if request.endpoint and request.endpoint.startswith('reports.') %}active{% endif %}" href="{{ url_for('reports.index') }}">Reports</a>
+        {% endif %}
+        {% if current_user.is_admin %}
+        <a class="nav-link {% if request.endpoint and request.endpoint.startswith('users.') %}active{% endif %}" href="{{ url_for('users.index') }}">Users</a>
+        {% if has_endpoint('audit.index') %}
+        <a class="nav-link {% if request.endpoint and request.endpoint.startswith('audit.') %}active{% endif %}" href="{{ url_for('audit.index') }}">Audit Log</a>
+        {% endif %}
+        {% endif %}
+        <a class="nav-link {% if request.endpoint == 'auth.profile' %}active{% endif %}" href="{{ url_for('auth.profile') }}">Profile</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div><strong>{{ current_user.name }}</strong></div>
+        <div style="color:#94a3b8;">{{ current_user.email }}</div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebar-toggle" class="menu-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">&#9776;</button>
+          <strong>{% block page_title %}CRM Workspace{% endblock %}</strong>
+        </div>
+        <div class="topbar-right">
+          <div class="theme-switcher" role="group" aria-label="Theme mode">
+            <button type="button" class="theme-btn" data-theme-choice="default" aria-pressed="false" title="Follow system preference">Default</button>
+            <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false" title="Light theme">Light</button>
+            <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false" title="Dark theme">Dark</button>
+          </div>
+          {% if has_endpoint('notifications.index') %}
+          <a href="{{ url_for('notifications.index') }}" class="bell-btn" aria-label="Notifications">
+            <span aria-hidden="true">&#128276;</span>
+            <span id="notification-bell-count" class="bell-count" hidden>0</span>
+          </a>
+          {% endif %}
+          <a href="/api/docs" class="btn btn-secondary btn-sm" target="_blank" rel="noopener">API Docs</a>
+          <form method="post" action="{{ url_for('auth.logout') }}" style="margin:0;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="btn btn-secondary btn-sm">Sign Out</button>
+          </form>
+        </div>
+      </header>
+
+      <main class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, msg in messages %}
+              <div class="alert alert-{{ category }}" role="alert">{{ msg }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  {% else %}
+  <div class="auth-wrapper">
+    <div style="width:100%;max-width:460px;">
+      <div class="auth-theme-bar">
+        <div class="theme-switcher" role="group" aria-label="Theme mode">
+          <button type="button" class="theme-btn" data-theme-choice="default" aria-pressed="false">Default</button>
+          <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, msg in messages %}
+            <div class="alert alert-{{ category }}" role="alert">{{ msg }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      {% block auth_content %}{% endblock %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% if current_user.is_authenticated %}
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="{{ url_for('static', filename='js/socket.js') }}"></script>
+  {% endif %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

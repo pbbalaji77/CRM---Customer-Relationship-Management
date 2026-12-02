@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Reports | CRM Pro{% endblock %}
+{% block page_title %}Reports &amp; Exports{% endblock %}
+{% block content %}
+<div class="grid-3">
+  <section class="card">
+    <h2 class="card-title">Customer Directory</h2>
+    <p style="color:var(--text-muted);">Export active customers visible to your role with owner and contact fields.</p>
+    <div style="display:flex;gap:0.5rem;margin-top:1rem;">
+      <a href="{{ url_for('reports.export_report', entity='customers', fmt='csv') }}" class="btn btn-primary btn-sm">Download CSV</a>
+      <a href="{{ url_for('reports.export_report', entity='customers', fmt='xlsx') }}" class="btn btn-secondary btn-sm">Download Excel</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Deals &amp; Revenue</h2>
+    <p style="color:var(--text-muted);">Export pipeline deals, expected close dates, probabilities, and win status.</p>
+    <div style="display:flex;gap:0.5rem;margin-top:1rem;">
+      <a href="{{ url_for('reports.export_report', entity='deals', fmt='csv') }}" class="btn btn-primary btn-sm">Download CSV</a>
+      <a href="{{ url_for('reports.export_report', entity='deals', fmt='xlsx') }}" class="btn btn-secondary btn-sm">Download Excel</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Activities Timeline</h2>
+    <p style="color:var(--text-muted);">Export customer calls, meetings, emails, and notes with timestamps.</p>
+    <div style="display:flex;gap:0.5rem;margin-top:1rem;">
+      <a href="{{ url_for('reports.export_report', entity='activities', fmt='csv') }}" class="btn btn-primary btn-sm">Download CSV</a>
+      <a href="{{ url_for('reports.export_report', entity='activities', fmt='xlsx') }}" class="btn btn-secondary btn-sm">Download Excel</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

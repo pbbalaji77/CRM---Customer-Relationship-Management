@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Customers | CRM Pro{% endblock %}
+{% block page_title %}Customers{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-header" style="flex-wrap:wrap;">
+    <h2 class="card-title">Customer Directory ({{ pagination.total }})</h2>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+      <a href="{{ url_for('customers.create') }}" class="btn btn-primary btn-sm">+ New Customer</a>
+      <a href="{{ url_for('customers.export_csv') }}" class="btn btn-secondary btn-sm">Export CSV</a>
+      <button id="undo-action-btn" type="button" class="btn btn-secondary btn-sm">Undo Last Delete</button>
+    </div>
+  </div>
+
+  <form id="customer-filter-form" method="get" action="{{ url_for('customers.index') }}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.6rem;margin-bottom:1rem;">
+    <div class="autocomplete-wrap">
+      <input id="customer-search-input" class="form-control" name="q" value="{{ filters.q }}" placeholder="Search name, email, phone..." aria-label="Search customers" autocomplete="off" />
+      <ul id="customer-autocomplete-list" class="autocomplete-list" hidden></ul>
+    </div>
+    <input class="form-control" name="city" value="{{ filters.city }}" placeholder="Filter city" aria-label="Filter by city" />
+    <input class="form-control" name="company" value="{{ filters.company }}" placeholder="Filter company" aria-label="Filter by company" />
+    <select class="form-select" name="owner_id" aria-label="Filter by owner">
+      <option value="">All Owners</option>
+      {% for o in owners %}
+      <option value="{{ o.id }}" {% if filters.owner_id == o.id %}selected{% endif %}>{{ o.name }}</option>
+      {% endfor %}
+    </select>
+    <select class="form-select" name="sort_by" aria-label="Sort field">
+      <option value="created_at" {% if filters.sort_by == 'created_at' %}selected{% endif %}>Newest</option>
+      <option value="name" {% if filters.sort_by == 'name' %}selected{% endif %}>Name</option>
+      <option value="company" {% if filters.sort_by == 'company' %}selected{% endif %}>Company</option>
+      <option value="city" {% if filters.sort_by == 'city' %}selected{% endif %}>City</option>
+    </select>
+    <div style="display:flex;gap:0.4rem;">
+      <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+      <a href="{{ url_for('customers.index') }}" class="btn btn-secondary btn-sm">Reset</a>
+    </div>
+  </form>
+
+  <form method="post" action="{{ url_for('customers.import_csv') }}" enctype="multipart/form-data" style="display:flex;gap:0.5rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <label for="csv-import-file" class="form-label" style="margin:0;">Import CSV:</label>
+    <input id="csv-import-file" type="file" name="file" accept=".csv" required />
+    <button type="submit" class="btn btn-secondary btn-sm">Upload CSV</button>
+  </form>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Company</th>
+          <th>City</th>
+          <th>Owner</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <td><a href="{{ url_for('customers.detail', customer_id=c.id) }}"><strong>{{ c.name }}</strong></a></td>
+          <td>{{ c.email }}</td>
+          <td>{{ c.phone or '-' }}</td>
+          <td>{{ c.company or '-' }}</td>
+          <td>{{ c.city or '-' }}</td>
+          <td>{{ c.owner.name if c.owner else '-' }}</td>
+          <td style="display:flex;gap:0.4rem;">
+            <a href="{{ url_for('customers.edit', customer_id=c.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+            <form method="post" action="{{ url_for('customers.delete', customer_id=c.id) }}" style="margin:0;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="btn btn-danger btn-sm" data-confirm="Soft-delete {{ c.name }}?">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty-state">No customers match your criteria.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pagination.pages > 1 %}
+  <div class="pagination">
+    <span>Page {{ pagination.page }} of {{ pagination.pages }} ({{ pagination.total }} total)</span>
+    <div style="display:flex;gap:0.4rem;">
+      {% if pagination.has_prev %}
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('customers.index', page=pagination.prev_num, q=filters.q, city=filters.city, company=filters.company, owner_id=filters.owner_id, sort_by=filters.sort_by, sort_dir=filters.sort_dir) }}">Previous</a>
+      {% endif %}
+      {% if pagination.has_next %}
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('customers.index', page=pagination.next_num, q=filters.q, city=filters.city, company=filters.company, owner_id=filters.owner_id, sort_by=filters.sort_by, sort_dir=filters.sort_dir) }}">Next</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/customers.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='js/autocomplete.js') }}"></script>
+{% endblock %}
